@@ -151,6 +151,22 @@ func readerCanReadCompleteMarkdownStatelessly() async {
 }
 
 @Test
+func markdownImageURLsUpgradeHTTPToHTTPS() throws {
+    let url = try #require(URL(string: "http://example.com/image.png?size=large#preview"))
+
+    #expect(url.httpsUpgradedForMarkdownImage.absoluteString == "https://example.com/image.png?size=large#preview")
+}
+
+@Test
+func markdownImageURLUpgradeLeavesNonHTTPURLsUnchanged() throws {
+    let httpsURL = try #require(URL(string: "https://example.com/image.png"))
+    let dataURL = try #require(URL(string: "data:image/png;base64,abc"))
+
+    #expect(httpsURL.httpsUpgradedForMarkdownImage == httpsURL)
+    #expect(dataURL.httpsUpgradedForMarkdownImage == dataURL)
+}
+
+@Test
 func statelessReadTreatsLanguageLessFenceAsCodeBlock() {
     let markdown = """
     ```

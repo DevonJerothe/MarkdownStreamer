@@ -148,9 +148,9 @@ public struct DefaultMarkdownImageView: View {
             .overlay {
                 phaseView
             }
-            .task(id: image.source) {
+            .task(id: image.source.httpsUpgradedForMarkdownImage) {
                 phase = .empty
-                phase = await DefaultMarkdownImageLoader.shared.image(from: image.source)
+                phase = await DefaultMarkdownImageLoader.shared.image(from: image.source.httpsUpgradedForMarkdownImage)
             }
             .accessibilityLabel(image.alt ?? "")
     }
@@ -282,5 +282,16 @@ private struct CachedMarkdownImage {
         self.image = Image(uiImage: image)
         self.aspectRatio = image.size.width / image.size.height
         #endif
+    }
+}
+
+extension URL {
+    var httpsUpgradedForMarkdownImage: URL {
+        guard scheme?.lowercased() == "http", var components = URLComponents(url: self, resolvingAgainstBaseURL: false) else {
+            return self
+        }
+
+        components.scheme = "https"
+        return components.url ?? self
     }
 }
